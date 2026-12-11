@@ -690,6 +690,9 @@ export class ItemForm {
             // Clear the form
             (this._useModal ? Modal : CanvasForm).clear();
 
+            // Set the event
+            (this._useModal ? Modal : CanvasForm).setAutoClose(false);
+
             // Call the event
             this._onResetForm ? this._onResetForm() : null;
 
