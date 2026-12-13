@@ -548,7 +548,7 @@ export class List<T = Types.SP.ListItem> {
     }
 
     // Loads the items by odata query
-    private loadItemsByQuery(query: Types.IODataQuery = this.OData): PromiseLike<T[]> {
+    private loadItemsByQuery(query: Types.IODataQuery = this.OData, saveData: boolean = true): PromiseLike<T[]> {
         // Return a promise
         return new Promise((resolve, reject) => {
             // See if the items exist
@@ -556,17 +556,19 @@ export class List<T = Types.SP.ListItem> {
 
             // Query the items
             Web(this.WebUrl, { requestDigest: this._requestDigest }).Lists(this.ListName).Items().query(query).execute(items => {
-                // See if the event exists
-                if (this._onItemLoading) {
-                    // Parse the items
-                    for (let i = 0; i < items.results.length; i++) {
-                        // Call the event
-                        this._onItemLoading(items.results[i] as T);
-                    }
-                }
-
                 // Save the items
-                this._items = items.results as any;
+                if (saveData) {
+                    // See if the event exists
+                    if (this._onItemLoading) {
+                        // Parse the items
+                        items.results.forEach(item => {
+                            // Call the event
+                            this._onItemLoading(item as T);
+                        });
+                    }
+
+                    this._items = items.results as any;
+                }
 
                 // Resolve the request
                 resolve(this._items);
@@ -617,6 +619,12 @@ export class List<T = Types.SP.ListItem> {
 
         // Display the form
         this.ItemForm.create(props).then(null, this._onLoadFormError);
+    }
+
+    // Executes a query against the list items
+    query(query: Types.IODataQuery) {
+        // Query the list
+        return this.loadItemsByQuery(query, false);
     }
 
     // Refresh the data
