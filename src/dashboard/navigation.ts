@@ -13,6 +13,7 @@ interface INavProps {
     iconType?: SVGImageElement | Function;
     items?: Components.INavbarItem[];
     itemsEnd?: Components.INavbarItem[];
+    onBrandClick?: () => void;
     onFilterRendered?: (el: HTMLElement) => void;
     onRendering?: (props: Components.INavbarProps) => void;
     onRendered?: (el: HTMLElement) => void;
@@ -45,7 +46,7 @@ export class Navigation {
     // Renders the component
     private render() {
         // See if an icon is defined
-        let brand;
+        let brand: HTMLElement;
         if (this._props.iconType) {
             // Set the icon
             let size = this._props.iconSize || 32;
@@ -53,17 +54,31 @@ export class Navigation {
 
             // Set the text
             let text = document.createElement("div");
-            text.classList.add("ms-2");
-            text.append(this._props.title || "");
+            if (this._props.title) {
+                text.classList.add("ms-2");
+                text.append(this._props.title);
+            }
 
             // Set the brand
             brand = document.createElement("div");
             brand.classList.add("d-flex");
             brand.appendChild(icon);
             brand.appendChild(text);
-        } else {
+        }
+        // Else, see if it's text
+        else if (typeof (this._props.title) === "string") {
+            // Set the brand
+            brand = document.createElement("span");
+            brand.innerHTML = this._props.title;
+        }
+        else {
             // Set the brand
             brand = this._props.title;
+        }
+
+        // Set the click event
+        if (this._props.onBrandClick) {
+            brand.addEventListener("click", this._props.onBrandClick);
         }
 
         // Define the default props
