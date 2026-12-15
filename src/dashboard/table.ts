@@ -46,7 +46,6 @@ export class DataTable implements IDataTable {
     private _addRowItems = [];
     private _datatable = null;
     private _props: IDataTableProps = null;
-    private _table: Components.ITable = null;
 
     // Constructor
     constructor(props: IDataTableProps) {
@@ -235,36 +234,12 @@ export class DataTable implements IDataTable {
     // Updates a cell in the datatable
     updateCell(row: number, column: number, value) {
         // Update the cell
-        let elCell = this._datatable.cell({ row, column }).node();
-        if (elCell) {
-            // Update the cell
-            this._table.updateColumn(elCell, column, value);
-        } else {
-            // Update the cell
-            this._datatable.cell({ row, column }).data(value).draw(false);
-        }
+        this._datatable.cell({ row, column }).data(value).draw(false);
     }
 
     // Updates a row in the datatable
     updateRow(rowIdx: number, data) {
         // Update the row
-        let elRow = this._datatable.row(rowIdx).node();
-        if (elRow) {
-            // Set the hidden columns
-            let hiddenColIndexes = [];
-            this._datatable.columns().every(idx => {
-                // See if the column is hidden
-                if (this._datatable.column(idx).visible() === false) {
-                    // Add the index
-                    hiddenColIndexes.push(idx);
-                }
-            });
-
-            // Update the row
-            this._table.updateRow(elRow, data, hiddenColIndexes);
-
-            // Update the datatable
-            this._datatable.draw(false);
-        }
+        this._datatable.row(rowIdx).data(data).draw(false);
     }
 }
