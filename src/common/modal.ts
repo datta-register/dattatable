@@ -19,6 +19,10 @@ export class Modal {
     private static _elHeader: HTMLElement = null;
     static get HeaderElement(): HTMLElement { return this._elHeader; }
 
+    // Modal Header
+    private static _elHeaderTitle: HTMLElement = null;
+    static get HeaderTitleElement(): HTMLElement { return this._elHeaderTitle; }
+
     // Hides the footer if it's empty
     private static _hideEmptyFooter: boolean = true;
     static get HideEmptyFooter(): boolean { return this._hideEmptyFooter; }
@@ -98,7 +102,10 @@ export class Modal {
             },
             onRenderBody: el => { this._elBody = el; },
             onRenderFooter: el => { this._elFooter = el; },
-            onRenderHeader: el => { this._elHeader = el.querySelector(".modal-title");; },
+            onRenderHeader: el => {
+                this._elHeader = el.querySelector(".modal-header");
+                this._elHeaderTitle = el.querySelector(".modal-title");
+            },
             onClose: () => {
                 // Call the close event
                 this._onCloseEvent ? this._onCloseEvent() : null;
@@ -169,17 +176,17 @@ export class Modal {
     // Sets the header
     static setHeader(content) {
         // Clear the body
-        while (this._elHeader.firstChild) { this._elHeader.removeChild(this._elHeader.firstChild); }
+        while (this._elHeaderTitle.firstChild) { this._elHeaderTitle.removeChild(this._elHeaderTitle.firstChild); }
 
         // See if content exists
         if (content) {
             // See if this is text
             if (typeof (content) == "string") {
                 // Set the html
-                this._elHeader.innerHTML = content;
+                this._elHeaderTitle.innerHTML = content;
             } else {
                 // Append the element
-                this._elHeader.appendChild(content);
+                this._elHeaderTitle.appendChild(content);
             }
         }
     }
