@@ -103,7 +103,7 @@ export class Modal {
             onRenderBody: el => { this._elBody = el; },
             onRenderFooter: el => { this._elFooter = el; },
             onRenderHeader: el => {
-                this._elHeader = el.querySelector(".modal-header");
+                this._elHeader = el;
                 this._elHeaderTitle = el.querySelector(".modal-title");
             },
             onClose: () => {
