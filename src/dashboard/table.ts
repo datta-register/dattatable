@@ -181,9 +181,12 @@ export class DataTable implements IDataTable {
                     columnControl: { [idx]: { searchList: [value] } }
                 });
             }
-        } else {
+        } else if (value) {
             // Set the filter
             column.search(value.replace(/[-[/\]{}()*+?.,\\^$#\s]/g, '\\$&'), true, false);
+        } else {
+            // Clear the filter
+            column.search("");
         }
 
         // Redraw the table
@@ -207,7 +210,7 @@ export class DataTable implements IDataTable {
                     columnControl: { [idx]: { searchList: values } }
                 });
             }
-        } else {
+        } else if (values.length > 0) {
             // Parse the values
             for (let i = 0; i < values.length; i++) {
                 // Update the value
@@ -215,7 +218,10 @@ export class DataTable implements IDataTable {
             }
 
             // Filter the values
-            this._datatable.column(idx).search("^(" + values.join('|') + ")$", true, false).draw();
+            column.search("^(" + values.join('|') + ")$", true, false);
+        } else {
+            // Clear the filter
+            column.search("");
         }
 
         // Redraw the table

@@ -1,6 +1,6 @@
 {
     "name": "dattatable",
-    "version": "2.12.33",
+    "version": "2.12.34",
     "description": "",
     "main": "build/index.js",
     "typings": "build/index.d.ts",
