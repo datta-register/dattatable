@@ -399,7 +399,7 @@ export class Dashboard {
     }
 
     // Filter the table
-    filter(idx: number, value?: string, exactMatchFl?: boolean) {
+    filter(idx: number, value?: string) {
         // See if we have an accordion
         if (this.IsAccordion) {
             // Filter the accordion
@@ -408,10 +408,10 @@ export class Dashboard {
         // Else, see if we are rendering tiles
         else if (this.IsTiles) {
             // Filter the tiles
-            exactMatchFl && value ? this._tiles.filterExact(idx, value) : this._tiles.filter(idx, value);
+            this._tiles.filter(idx, value);
         } else {
             // If no value is specified, then we don't want to filter by exact value
-            exactMatchFl && value ? this._dt.filterExact(idx, value) : this._dt.filter(idx, value);
+            this._dt.filter(idx, value);
         }
     }
 
@@ -425,7 +425,7 @@ export class Dashboard {
     }
 
     // Filter the table by multiple values
-    filterMulti(idx: number, values?: string[], exactMatchFl?: boolean) {
+    filterMulti(idx: number, values?: string[]) {
         // See if we have an accordion
         if (this.IsAccordion) {
             // Filter the accordion
@@ -434,11 +434,11 @@ export class Dashboard {
         // Else, see if we have tiles
         else if (this.IsTiles) {
             // Filter the tiles
-            exactMatchFl && values.length > 0 ? this._tiles.filterMultiExact(idx + 1, values) : this._tiles.filterMulti(idx + 1, values);
+            this._tiles.filterMulti(idx + 1, values);
         }
         else {
             // Filter the table
-            exactMatchFl && values.length > 0 ? this._dt.filterMultiExact(idx, values) : this._dt.filterMulti(idx, values);
+            this._dt.filterMulti(idx, values);
         }
     }
 
