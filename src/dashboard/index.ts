@@ -9,6 +9,7 @@ import { Tiles, ITiles, ITilesProps } from "./tiles";
 
 // Export the components
 export * from "./accordion";
+export * from "./columnControl";
 export * from "./filter";
 export * from "./footer";
 export * from "./header";

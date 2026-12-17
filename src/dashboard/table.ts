@@ -169,15 +169,21 @@ export class DataTable implements IDataTable {
         // Get the columns
         const column = this._datatable.column(idx);
 
-        // Clear the filter
-        column.columnControl.searchClear();
+        // See if the search list feature is being used
+        if (column.init().columnControlSearchList) {
+            // Clear the filter
+            column.columnControl.searchClear();
 
-        // See if the value exists
-        if (value) {
-            // Set the filter value
-            this._datatable.state({
-                columnControl: { [idx]: { searchList: [value] } }
-            });
+            // See if the value exists
+            if (value) {
+                // Set the filter value
+                this._datatable.state({
+                    columnControl: { [idx]: { searchList: [value] } }
+                });
+            }
+        } else {
+            // Set the filter
+            column.search(value.replace(/[-[/\]{}()*+?.,\\^$#\s]/g, '\\$&'), true, false);
         }
 
         // Redraw the table
@@ -189,15 +195,27 @@ export class DataTable implements IDataTable {
         // Get the columns
         const column = this._datatable.column(idx);
 
-        // Clear the filter
-        column.columnControl.searchClear();
+        // See if the search list feature is being used
+        if (column.init().columnControlSearchList) {
+            // Clear the filter
+            column.columnControl.searchClear();
 
-        // See if the value exists
-        if (values.length > 0) {
-            // Set the filter value
-            this._datatable.state({
-                columnControl: { [idx]: { searchList: values } }
-            });
+            // See if the value exists
+            if (values.length > 0) {
+                // Set the filter value
+                this._datatable.state({
+                    columnControl: { [idx]: { searchList: values } }
+                });
+            }
+        } else {
+            // Parse the values
+            for (let i = 0; i < values.length; i++) {
+                // Update the value
+                values[i] = values[i].replace(/\|/g, '\\$&');
+            }
+
+            // Filter the values
+            this._datatable.column(idx).search("^(" + values.join('|') + ")$", true, false).draw();
         }
 
         // Redraw the table
