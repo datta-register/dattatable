@@ -147,6 +147,7 @@ export class Accordion implements IAccordion {
         // Return the item
         return {
             content: bodyContent,
+            data: item.data,
             header: titleContent,
             onClick: this._props.onItemClick,
             onRenderBody: this._props.onItemBodyRender,
