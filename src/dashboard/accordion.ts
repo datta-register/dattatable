@@ -149,6 +149,7 @@ export class Accordion implements IAccordion {
             content: bodyContent,
             data: item.data,
             header: titleContent,
+            showFl: item.showFl,
             onClick: this._props.onItemClick,
             onRenderBody: this._props.onItemBodyRender,
             onRenderHeader: this._props.onItemHeaderRender,
