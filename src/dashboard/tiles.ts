@@ -281,20 +281,26 @@ export class Tiles implements ITiles {
                 row.classList.add("col")
                 row.firstChild?.classList.add("h-100");
 
-                // Add the class based on the column size
-                switch (colSize) {
-                    case 1:
-                        row.classList.add("col-12")
-                        break;
-                    case 2:
-                        row.classList.add("col-6")
-                        break;
-                    case 3:
-                        row.classList.add("col-4")
-                        break;
-                    case 4:
-                        row.classList.add("col-3")
-                        break;
+                // See if the column size is defined
+                if (data["colSize"]) {
+                    // Set the column size
+                    row.classList.add("col-" + data["colSize"]);
+                } else {
+                    // Add the class based on the column size
+                    switch (colSize) {
+                        case 1:
+                            row.classList.add("col-12")
+                            break;
+                        case 2:
+                            row.classList.add("col-6")
+                            break;
+                        case 3:
+                            row.classList.add("col-4")
+                            break;
+                        case 4:
+                            row.classList.add("col-3")
+                            break;
+                    }
                 }
             }
         };
