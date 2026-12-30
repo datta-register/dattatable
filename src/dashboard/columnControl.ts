@@ -1,4 +1,5 @@
 export interface IColumn {
+    className?: string;
     columnControl?: object | object[];
     description?: string;
     filter?: boolean;
@@ -42,6 +43,7 @@ export function getColumns(props: IColumn[] = []): object[] {
     props.forEach(colProp => {
         // Set the column
         let column: object = {
+            className: colProp.className || "",
             data: colProp.name || "",
             name: colProp.name || "",
             title: colProp.title || colProp.name || "",
