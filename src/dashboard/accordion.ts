@@ -4,6 +4,7 @@ export interface IAccordion {
     filter?: (value: string | string[], useAndOperator?: boolean) => void;
     refresh?: (items: any[]) => void;
     search?: (value: string) => void;
+    destroy?: () => void;
 }
 
 export interface IAccordionProps {
@@ -147,7 +148,7 @@ export class Accordion implements IAccordion {
         // Return the item
         return {
             content: bodyContent,
-            data: item.data,
+            data: item,
             header: titleContent,
             showFl: item.showFl,
             onClick: this._props.onItemClick,
@@ -173,6 +174,18 @@ export class Accordion implements IAccordion {
 
         // Render the accordion
         this.render(items);
+    }
+
+    // Cleans up the accordion
+    destroy() {
+        this._activeFilterValue = null;
+        this._activeSearchValue = null;
+        this._accordion = null;
+        this._pagination = null;
+
+        while (this._props.el?.firstChild) {
+            this._props.el.removeChild(this._props.el.firstChild);
+        }
     }
 
     // Renders the dashboard
@@ -393,7 +406,7 @@ export class Accordion implements IAccordion {
     // Searches the accordion
     search(value: string) {
         // Set the search value
-        this._activeSearchValue = typeof (value) != "undefined" ? value : "";
+        this._activeSearchValue = typeof (value) != "undefined" ? value.toLowerCase() : "";
 
         // Render the items
         this.renderItems();

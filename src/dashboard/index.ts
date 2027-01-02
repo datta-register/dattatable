@@ -90,6 +90,7 @@ export class Dashboard {
     private _navigation: Navigation = null;
     private _props: IDashboardProps = null;
     private _tiles: ITiles = null;
+    private _renderTimeout: number = null;
 
     // Determines if we are rendering an accordion
     private get IsAccordion(): boolean { return this._props.accordion ? true : false; }
@@ -106,7 +107,7 @@ export class Dashboard {
         this.render();
 
         // Let the object get instaniated before calling the event
-        setTimeout(() => {
+        this._renderTimeout = setTimeout(() => {
             // Apply the filters
             this.applyFilters();
 
@@ -380,6 +381,28 @@ export class Dashboard {
     /**
      * Public Interface
      */
+
+    // Destroys the dashboard and its active component
+    destroy() {
+        if (this._renderTimeout) {
+            clearTimeout(this._renderTimeout);
+            this._renderTimeout = null;
+        }
+
+        this._accordion?.destroy?.();
+        this._dt?.destroy?.();
+        this._tiles?.destroy?.();
+
+        while (this._props.el?.firstChild) {
+            this._props.el.removeChild(this._props.el.firstChild);
+        }
+
+        this._accordion = null;
+        this._dt = null;
+        this._filters = null;
+        this._navigation = null;
+        this._tiles = null;
+    }
 
     // Adds a tile
     addTile(item: any) {

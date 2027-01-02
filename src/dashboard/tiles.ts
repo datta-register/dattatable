@@ -1,6 +1,6 @@
 import * as dtnet from "datatables.net-dt";
 import { Components } from "gd-sprest-bs";
-import { IColumn, IColumnControl, getColumns, getColumnControl, getDefaultOrder } from "./columnControl";
+import { IColumn, IColumnControl, escapeRegex, escapeSearchValues, getColumns, getColumnControl, getDefaultOrder } from "./columnControl";
 
 // DataTables.net
 import "datatables.net-bs5";
@@ -8,6 +8,7 @@ import "datatables.net-bs5";
 export interface ITiles {
     add: (items: any[]) => void;
     datatable: any;
+    destroy: () => void;
     filter: (idx: number, value?: string) => void;
     filterExact: (idx: number, value?: string) => void;
     filterMulti: (idx: number, values?: string[]) => void;
@@ -55,9 +56,27 @@ export interface ITilesProps {
 export class Tiles implements ITiles {
     private _datatable: any = null;
     private _props: ITilesProps;
+    private _renderTimeout: number = null;
 
     // Datatables.net object
     get datatable(): any { return this._datatable; }
+
+    // Cleans up the tiles data table
+    destroy() {
+        if (this._renderTimeout) {
+            clearTimeout(this._renderTimeout);
+            this._renderTimeout = null;
+        }
+
+        if (this._datatable) {
+            this._datatable.destroy();
+            this._datatable = null;
+        }
+
+        while (this._props.el?.firstChild) {
+            this._props.el.removeChild(this._props.el.firstChild);
+        }
+    }
 
     // Constructor
     constructor(props: ITilesProps) {
@@ -80,37 +99,31 @@ export class Tiles implements ITiles {
     // Filters the status
     filter(idx: number, value: string = "") {
         // Set the filter
-        this._datatable.column(idx).search(value.replace(/[-[/\]{}()*+?.,\\^$#\s]/g, '\\$&'), true, false).draw();
+        this._datatable.column(idx).search(escapeRegex(value), true, false).draw();
     }
 
     // Filters the status
     filterExact(idx: number, value: string = "") {
         // Set the filter
-        this._datatable.column(idx).search("^" + value.replace(/[-[/\]{}()*+?.,\\^$#\s]/g, '\\$&') + "$", true, false).draw();
+        this._datatable.column(idx).search("^" + escapeRegex(value) + "$", true, false).draw();
     }
 
     // Filters multiple values against the status
     filterMulti(idx: number, values: string[] = []) {
         // Parse the values
-        for (let i = 0; i < values.length; i++) {
-            // Update the value
-            values[i] = values[i].replace(/\|/g, '\\$&');
-        }
+        let escapedValues = escapeSearchValues(values);
 
         // Filter the values
-        this.filter(idx, values.join('|'));
+        this.filter(idx, escapedValues.join('|'));
     }
 
     // Filters multiple values against the status
     filterMultiExact(idx: number, values: string[] = []) {
         // Parse the values
-        for (let i = 0; i < values.length; i++) {
-            // Update the value
-            values[i] = values[i].replace(/\|/g, '\\$&');
-        }
+        let escapedValues = escapeSearchValues(values);
 
         // Filter the values
-        this._datatable.column(idx).search("^(" + values.join('|') + ")$", true, false).draw();
+        this._datatable.column(idx).search("^(" + escapedValues.join('|') + ")$", true, false).draw();
     }
 
     // Generate the card properties
@@ -378,7 +391,7 @@ export class Tiles implements ITiles {
 
         // Set the table element
         let elTable = document.createElement("table");
-        elTable.innerHTML = `<thead><th></th></thead><tbody class="row"></tbody>`;
+        elTable.innerHTML = `<thead><tr><th></th></tr></thead><tbody class="row"></tbody>`;
         el.appendChild(elTable);
 
         // Get the default properties
@@ -392,7 +405,7 @@ export class Tiles implements ITiles {
         this._datatable = new dtLib(elTable, dtProps);
 
         // Call the rendered event in a separate thread to ensure the dashboard object is created
-        setTimeout(() => {
+        this._renderTimeout = setTimeout(() => {
             this._props.onRendered ? this._props.onRendered(this._props.el) : null;
         }, 50);
     }

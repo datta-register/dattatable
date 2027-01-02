@@ -69,7 +69,7 @@ export class Navigation {
         else if (typeof (this._props.title) === "string") {
             // Set the brand
             brand = document.createElement("span");
-            brand.innerHTML = this._props.title;
+            brand.textContent = this._props.title;
         }
         else {
             // Set the brand

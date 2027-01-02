@@ -97,6 +97,7 @@ export class ItemForm {
 
     // Closes the item form
     static close() {
+        if (!this._defaultForm) { return; }
         this._defaultForm._useModal ? Modal.hide() : CanvasForm.hide();
     }
 

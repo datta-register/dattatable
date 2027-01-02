@@ -1,6 +1,6 @@
 import * as dtnet from "datatables.net-dt";
 import { Components } from "gd-sprest-bs";
-import { IColumn, IColumnControl, getColumnControl, getColumns, getDefaultOrder } from "./columnControl";
+import { IColumn, IColumnControl, escapeRegex, escapeSearchValues, getColumnControl, getColumns, getDefaultOrder } from "./columnControl";
 
 // DataTables.net
 import "datatables.net-bs5";
@@ -12,6 +12,7 @@ import "datatables.net-columncontrol-bs5";
 export interface IDataTable {
     addRow: (row: any) => void;
     datatable: any;
+    destroy: () => void;
     filter: (idx: number, value?: string) => void;
     filterMulti: (idx: number, values?: string[]) => void;
     onRendering?: (dtProps: any) => any;
@@ -44,6 +45,7 @@ export class DataTable implements IDataTable {
     private _addRowItems = [];
     private _datatable = null;
     private _props: IDataTableProps = null;
+    private _renderTimeout: number = null;
 
     // Constructor
     constructor(props: IDataTableProps) {
@@ -151,7 +153,7 @@ export class DataTable implements IDataTable {
         this._datatable = new dtLib(elTable, dtProps);
 
         // Call the rendered event in a separate thread to ensure the dashboard object is created
-        setTimeout(() => {
+        this._renderTimeout = setTimeout(() => {
             this._props.onRendered ? this._props.onRendered(this._props.el) : null;
         }, 50);
     }
@@ -163,6 +165,23 @@ export class DataTable implements IDataTable {
 
     // The data table element
     get el(): HTMLElement { return this._props.el; }
+
+    // Cleans up the data table
+    destroy() {
+        if (this._renderTimeout) {
+            clearTimeout(this._renderTimeout);
+            this._renderTimeout = null;
+        }
+
+        if (this._datatable) {
+            this._datatable.destroy();
+            this._datatable = null;
+        }
+
+        while (this._props.el?.firstChild) {
+            this._props.el.removeChild(this._props.el.firstChild);
+        }
+    }
 
     // Filters the status
     filter(idx: number, value: string = "") {
@@ -183,7 +202,7 @@ export class DataTable implements IDataTable {
             }
         } else if (value) {
             // Set the filter
-            column.search(value.replace(/[-[/\]{}()*+?.,\\^$#\s]/g, '\\$&'), true, false);
+            column.search(escapeRegex(value), true, false);
         } else {
             // Clear the filter
             column.search("");
@@ -212,13 +231,10 @@ export class DataTable implements IDataTable {
             }
         } else if (values.length > 0) {
             // Parse the values
-            for (let i = 0; i < values.length; i++) {
-                // Update the value
-                values[i] = values[i].replace(/\|/g, '\\$&');
-            }
+            let escapedValues = escapeSearchValues(values);
 
             // Filter the values
-            column.search("^(" + values.join('|') + ")$", true, false);
+            column.search("^(" + escapedValues.join('|') + ")$", true, false);
         } else {
             // Clear the filter
             column.search("");
@@ -248,7 +264,7 @@ export class DataTable implements IDataTable {
     // Removes a row by index
     removeRow(rowIdx: number) {
         // Remove the row by index
-        this._datatable.row(rowIdx).draw(false);
+        this._datatable.row(rowIdx).remove().draw(false);
     }
 
     // Searches the datatable

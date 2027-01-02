@@ -35,6 +35,16 @@ export interface IColumnControl {
     visibleDropdown?: boolean;
 }
 
+// Escapes a value for use as a regular-expression search
+export function escapeRegex(value: string = ""): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Escapes and copies values for regular-expression filtering
+export function escapeSearchValues(values: string[] = []): string[] {
+    return values.map(value => escapeRegex(value));
+}
+
 // Returns the columns
 export function getColumns(props: IColumn[] = []): object[] {
     let columns: object[] = [];
