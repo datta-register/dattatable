@@ -5,6 +5,8 @@ import { IColumn, IColumnControl, escapeRegex, escapeSearchValues, getColumns, g
 // DataTables.net
 import "datatables.net-bs5";
 
+export type TilesTemplate = "default" | "modern" | "soft" | "accent" | "compact";
+
 export interface ITiles {
     add: (items: any[]) => void;
     datatable: any;
@@ -44,6 +46,7 @@ export interface ITilesProps {
     showFooter?: boolean;
     showHeader?: boolean;
     showPagination?: boolean;
+    template?: TilesTemplate;
     subTitleFields?: string[];
     subTitleTemplate?: string;
     titleFields?: string[];
@@ -57,6 +60,7 @@ export class Tiles implements ITiles {
     private _datatable: any = null;
     private _props: ITilesProps;
     private _renderTimeout: number = null;
+    private _templateClassName: string = null;
 
     // Datatables.net object
     get datatable(): any { return this._datatable; }
@@ -75,6 +79,11 @@ export class Tiles implements ITiles {
 
         while (this._props.el?.firstChild) {
             this._props.el.removeChild(this._props.el.firstChild);
+        }
+
+        if (this._templateClassName) {
+            this._props.el?.classList.remove(this._templateClassName);
+            this._templateClassName = null;
         }
     }
 
@@ -384,6 +393,19 @@ export class Tiles implements ITiles {
 
     // Renders the dashboard
     private render(items: any[]) {
+        // Apply an opt-in tile style preset to the tile container
+        if (this._templateClassName) {
+            this._props.el.classList.remove(this._templateClassName);
+            this._templateClassName = null;
+        }
+
+        const template = this._props.template || "default";
+        if (template !== "default" &&
+            (template === "modern" || template === "soft" || template === "accent" || template === "compact")) {
+            this._templateClassName = "tile-template-" + template;
+            this._props.el.classList.add(this._templateClassName);
+        }
+
         // Create the datatable element
         let el = document.createElement("div");
         el.classList.add("bs");

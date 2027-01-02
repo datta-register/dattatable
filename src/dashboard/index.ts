@@ -17,6 +17,8 @@ export * from "./navigation";
 export * from "./table";
 export * from "./tiles";
 
+export type DashboardTemplate = "default" | "professional" | "service-health" | "message-center" | "license-manager";
+
 // Dashboard
 export interface IDashboardProps {
     accordion?: IAccordionProps;
@@ -75,6 +77,7 @@ export interface IDashboardProps {
         onShowFilter?: () => void;
     }
     table?: IDataTableProps;
+    template?: DashboardTemplate;
     tiles?: ITilesProps;
     onRendered?: (el?: HTMLElement) => void;
     useModal?: boolean;
@@ -169,6 +172,12 @@ export class Dashboard {
         // Render the template
         let elTemplate = document.createElement("div");
         elTemplate.classList.add("dashboard");
+        if (this._props.template && this._props.template !== "default") {
+            elTemplate.classList.add("dashboard-template-professional");
+            if (this._props.template !== "professional") {
+                elTemplate.classList.add("dashboard-template-" + this._props.template);
+            }
+        }
         elTemplate.innerHTML = `
         <div class="row">
             <div id="navigation" class="col"></div>
@@ -341,7 +350,9 @@ export class Dashboard {
             // Render the tiles
             this._tiles = new Tiles({
                 ...{ el: this._props.el.querySelector("#tiles") },
-                ...this._props.tiles
+                ...this._props.tiles,
+                template: this._props.tiles.template ||
+                    (this._props.template && this._props.template !== "default" ? "modern" : "default")
             })
         } else {
             // Render the data table
